@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tính Bảng Giá Sản Phẩm Shopee</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) for Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            shopee: {
+              DEFAULT: '#EE4D2D',
+              dark: '#D73211',
+              light: '#FFF5F1',
+              border: '#FCD5CB',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F6F7F9;
+      color: #1F2937;
+    }
+    /* Custom scrollbar for tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #F3F4F6;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    /* Input focus glow */
+    input:focus {
+      outline: none;
+      border-color: #EE4D2D;
+      box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-shopee">
+        Tính Bảng Giá Sản Phẩm Shopee
+      </h1>
+    </header>
+
+    <!-- Action Bar -->
+    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 mb-6">
+      <button
+        id="btnClearInputs"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-orange-200 text-shopee font-semibold text-sm hover:bg-shopee-light hover:border-shopee transition shadow-sm"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Xóa / Nhập mới
+      </button>
+      <button
+        id="btnReset"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50 hover:border-gray-300 transition shadow-sm"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Đặt lại mặc định
+      </button>
+      <button
+        id="btnExportExcel"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-md shadow-emerald-200"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Tải Excel (.xlsx)
+      </button>
+      <button
+        id="btnAddCompare"
+        type="button"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-shopee hover:bg-shopee-dark text-white font-semibold text-sm transition shadow-md shadow-orange-200"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Thêm vào bảng so sánh nhiều sản phẩm
+      </button>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Inputs -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- SECTION 1: Product Info & Base Costs -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="bg-shopee-light border-b border-shopee-border px-5 py-3.5 flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-shopee text-white font-bold text-sm flex items-center justify-center">1</span>
+            <h2 class="text-base font-bold text-gray-800">Thông tin sản phẩm &amp; Chi phí gốc</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <!-- Tên sản phẩm -->
+            <div>
+              <label for="productName" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Tên sản phẩm
+              </label>
+              <input
+                type="text"
+                id="productName"
+                value="sản phẩm 1"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-medium transition"
+              />
+            </div>
+
+            <!-- Giá bán dự kiến -->
+            <div>
+              <label for="sellingPrice" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Giá bán dự kiến (VNĐ)
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="sellingPrice"
+                  data-type="currency"
+                  inputmode="numeric"
+                  value="28.000"
+                  class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-bold text-right transition"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+              </div>
+            </div>
+
+            <!-- Giá vốn sản phẩm -->
+            <div>
+              <label for="costPrice" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Giá vốn sản phẩm (VNĐ)
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="costPrice"
+                  data-type="currency"
+                  inputmode="numeric"
+                  value="10.000"
+                  class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+              </div>
+            </div>
+
+            <!-- Chi phí đóng gói -->
+            <div>
+              <label for="packagingCost" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Chi phí đóng gói (thùng carton, keo, ...) (VNĐ)
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="packagingCost"
+                  data-type="currency"
+                  inputmode="numeric"
+                  value="3.000"
+                  class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+              </div>
+            </div>
+
+            <!-- Grid 2 columns for Labor & Cash Ads -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="laborCost" class="block text-sm font-medium text-gray-700 mb-1.5">
+                  Chi phí nhân công xử lý đơn (VNĐ)
+                </label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="laborCost"
+                    data-type="currency"
+                    inputmode="numeric"
+                    value="0"
+                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+                </div>
+              </div>
+              <div>
+                <label for="adsCashCost" class="block text-sm font-medium text-gray-700 mb-1.5">
+                  Chi phí quảng cáo (VNĐ)
+                </label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="adsCashCost"
+                    data-type="currency"
+                    inputmode="numeric"
+                    value="0"
+                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Platform Fees, Taxes & Ads -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="bg-shopee-light border-b border-shopee-border px-5 py-3.5 flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-shopee text-white font-bold text-sm flex items-center justify-center">2</span>
+            <h2 class="text-base font-bold text-gray-800">Tỷ lệ phí sàn, Thuế &amp; Quảng cáo</h2>
+          </div>
+          <div class="p-5 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Phí cố định sàn Shopee (%) -->
+              <div>
+                <label for="fixedFeePct" class="block text-sm font-medium text-gray-700 mb-1">
+                  Phí cố định sàn Shopee (%)
+                </label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="fixedFeePct"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value="14.26"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+                </div>
+              </div>
+
+              <!-- Phí thanh toán / giao dịch (%) -->
+              <div>
+                <label for="paymentFeePct" class="block text-sm font-medium text-gray-700 mb-1">
+                  Phí thanh toán / giao dịch (%)
+                </label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="paymentFeePct"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value="6.11"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phí Voucher Xtra (%) with Toggle -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="voucherXtraPct" class="text-sm font-medium text-gray-700">
+                  Phí Voucher Xtra (%)
+                </label>
+                <label class="inline-flex items-center cursor-pointer select-none">
+                  <input type="checkbox" id="voucherXtraEnabled" class="sr-only peer" checked />
+                  <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-shopee"></div>
+                  <span id="voucherXtraStatus" class="ml-2 text-xs font-semibold text-shopee">Bật</span>
+                </label>
+              </div>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="voucherXtraPct"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value="5.6"
+                  class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition disabled:bg-gray-100 disabled:text-gray-400"
+                />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Phí hạ tầng (VNĐ) -->
+              <div>
+                <label for="infraFee" class="block text-sm font-medium text-gray-700 mb-1">
+                  Phí hạ tầng (VNĐ)
+                </label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="infraFee"
+                    data-type="currency"
+                    inputmode="numeric"
+                    value="3.056"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+                </div>
+              </div>
+
+              <!-- Phí dịch vụ PiShip (VNĐ/đơn) -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="piShipFee" class="text-sm font-medium text-gray-700">
+                    Phí dịch vụ PiShip (VNĐ/đơn)
+                  </label>
+                  <label class="inline-flex items-center cursor-pointer select-none">
+                    <input type="checkbox" id="piShipEnabled" class="sr-only peer" checked />
+                    <div class="relative w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-shopee"></div>
+                    <span id="piShipStatus" class="ml-1.5 text-xs font-semibold text-shopee">Bật</span>
+                  </label>
+                </div>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="piShipFee"
+                    data-type="currency"
+                    inputmode="numeric"
+                    value="2.750"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition disabled:bg-gray-100 disabled:text-gray-400"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+                </div>
+              </div>
+
+              <!-- Thuế TNCN (%) -->
+              <div>
+                <label for="pitPct" class="block text-sm font-medium text-gray-700 mb-1">
+                  Thuế TNCN (%)
+                </label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="pitPct"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value="0.53"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+                </div>
+              </div>
+
+              <!-- Thuế GTGT (%) -->
+              <div>
+                <label for="vatPct" class="block text-sm font-medium text-gray-700 mb-1">
+                  Thuế GTGT (%)
+                </label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="vatPct"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value="1"
+                    class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ngân sách Shopee Ads dự kiến - CIR (%) -->
+            <div>
+              <label for="adsCirPct" class="block text-sm font-medium text-gray-700 mb-1">
+                Ngân sách Shopee Ads dự kiến - CIR (%)
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="adsCirPct"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: KPIs, Breakdown Table & Reverse Calculator -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Doanh thu bán hàng -->
+          <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              Doanh thu bán hàng
+            </div>
+            <div id="kpiRevenue" class="text-2xl font-extrabold text-gray-900">0 đ</div>
+            <div id="kpiRevenueSub" class="text-xs font-medium text-gray-500 mt-1">100,00% giá bán</div>
+          </div>
+
+          <!-- Tổng phí sàn & thuế -->
+          <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              Tổng phí sàn &amp; thuế phải trả
+            </div>
+            <div id="kpiPlatformTotal" class="text-2xl font-extrabold text-shopee">0 đ</div>
+            <div id="kpiPlatformPct" class="text-xs font-semibold text-orange-600 mt-1">0,00% trên giá bán</div>
+          </div>
+
+          <!-- Tổng chi phí thực tế -->
+          <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              Tổng chi phí thực tế
+            </div>
+            <div id="kpiTotalCost" class="text-2xl font-extrabold text-gray-800">0 đ</div>
+            <div id="kpiTotalCostPct" class="text-xs font-semibold text-gray-500 mt-1">0,00% trên giá bán</div>
+          </div>
+
+          <!-- Lợi nhuận ròng dự kiến -->
+          <div id="kpiProfitCard" class="rounded-2xl p-5 border shadow-sm transition-colors bg-emerald-50 border-emerald-200">
+            <div id="kpiProfitLabel" class="text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-1.5">
+              Lợi nhuận ròng dự kiến / 1 đơn
+            </div>
+            <div id="kpiProfit" class="text-2xl font-extrabold text-emerald-700">0 đ</div>
+            <div id="kpiProfitPct" class="text-xs font-bold text-emerald-600 mt-1">Biên lợi nhuận: 0,00%</div>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Table -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-800">Bảng chi tiết thu / chi</h2>
+            <span id="badgeProductName" class="text-xs font-semibold bg-shopee-light text-shopee px-3 py-1 rounded-full">
+              sản phẩm 1
+            </span>
+          </div>
+          <div class="overflow-x-auto table-scroll">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
+                  <th class="py-3 px-4 w-10 text-center">#</th>
+                  <th class="py-3 px-4">Khoản mục</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">Số tiền (VNĐ)</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">Tỷ trọng (%)</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="divide-y divide-gray-100">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Reverse Price Calculator -->
+        <section class="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+          <div class="bg-gradient-to-r from-shopee to-orange-500 px-5 py-3.5 text-white">
+            <h2 class="text-base font-bold">Tính ngược giá bán đề xuất</h2>
+          </div>
+          <div class="p-5">
+            <!-- Mode Switch -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl mb-4">
+              <button
+                type="button"
+                id="modeMarginBtn"
+                class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-shopee shadow-sm"
+              >
+                Theo biên lợi nhuận (%)
+              </button>
+              <button
+                type="button"
+                id="modeCashBtn"
+                class="py-2 px-3 rounded-lg text-sm font-semibold transition text-gray-600 hover:text-gray-900"
+              >
+                Theo tiền lãi mong muốn (đ)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <!-- Input for target margin or cash profit -->
+              <div id="targetMarginWrap">
+                <label for="targetMarginPct" class="block text-sm font-medium text-gray-700 mb-1.5">
+                  Biên lợi nhuận mong muốn (%)
+                </label>
+                <div class="relative">
+                  <input
+                    type="number"
+                    id="targetMarginPct"
+                    step="0.5"
+                    value="20"
+                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-bold text-right"
+                  />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
+                </div>
+              </div>
+
+              <div id="targetCashWrap" class="hidden">
+                <label for="targetCashProfit" class="block text-sm font-medium text-gray-700 mb-1.5">
+                  Lợi nhuận mong muốn (VNĐ)
+                </label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="targetCashProfit"
+                    data-type="currency"
+                    inputmode="numeric"
+                    value="10.000"
+                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-bold text-right"
+                  />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
+                </div>
+              </div>
+
+              <!-- Recommended Price Output -->
+              <div class="bg-shopee-light border border-shopee-border rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-gray-600">Giá bán đề xuất tối thiểu</div>
+                  <div id="recommendedPrice" class="text-xl font-extrabold text-shopee">—</div>
+                </div>
+                <button
+                  id="btnApplyPrice"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-shopee hover:bg-shopee-dark text-white text-xs font-semibold transition whitespace-nowrap"
+                >
+                  Áp dụng
+                </button>
+              </div>
+            </div>
+            <p id="reverseNote" class="text-xs text-gray-500 mt-3"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Comparison Table Section -->
+    <section class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-bold text-gray-800">Bảng so sánh nhiều sản phẩm</h2>
+          <span id="compareCount" class="text-xs font-bold bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            id="btnExportExcelCompare"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Tải Excel (.xlsx)
+          </button>
+          <button
+            id="btnClearCompare"
+            type="button"
+            class="hidden text-xs font-semibold text-red-600 hover:text-red-700 hover:underline"
+          >
+            Xóa tất cả
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
+              <th class="py-3 px-4">Tên sản phẩm</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Giá bán</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Giá vốn + ĐG/NC</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Phí sàn &amp; thuế</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Quảng cáo</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Tổng chi phí</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Lợi nhuận ròng</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Biên LN</th>
+              <th class="py-3 px-4 text-center w-16">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody" class="divide-y divide-gray-100">
+            <tr id="compareEmptyRow">
+              <td colspan="9" class="py-8 text-center text-gray-400 text-sm">
+                Chưa có sản phẩm nào trong bảng so sánh. Nhấn nút <strong>"Thêm vào bảng so sánh nhiều sản phẩm"</strong> để lưu phương án hiện tại.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"
+  ></div>
+
+  <script>
+    (function () {
+      // --- Default Values ---
+      const DEFAULTS = {
+        productName: 'sản phẩm 1',
+        sellingPrice: 28000,
+        costPrice: 10000,
+        packagingCost: 3000,
+        laborCost: 0,
+        adsCashCost: 0,
+        fixedFeePct: 14.26,
+        paymentFeePct: 6.11,
+        voucherXtraEnabled: true,
+        voucherXtraPct: 5.6,
+        infraFee: 3056,
+        pitPct: 0.53,
+        vatPct: 1,
+        piShipEnabled: true,
+        piShipFee: 2750,
+        adsCirPct: 0,
+      };
+
+      // --- State ---
+      let reverseMode = 'margin'; // 'margin' | 'cash'
+      let latestRecommendedPrice = null;
+      let compareList = [];
+
+      // --- DOM Helper ---
+      const $ = (id) => document.getElementById(id);
+
+      // --- Formatting Helpers ---
+      const formatVND = (num) => {
+        const rounded = Math.round(num);
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      };
+
+      const formatVNDCurrency = (num) => `${formatVND(num)} đ`;
+
+      const formatPct = (val) => {
+        if (!isFinite(val)) return '0,00%';
+        return val.toFixed(2).replace('.', ',') + '%';
+      };
+
+      const parseCurrencyInput = (value) => {
+        if (!value) return 0;
+        const cleaned = String(value).replace(/[^\d]/g, '');
+        return cleaned ? parseInt(cleaned, 10) : 0;
+      };
+
+      const parseNumberInput = (id) => {
+        const val = parseFloat($(id).value);
+        return isNaN(val) ? 0 : Math.max(0, val);
+      };
+
+      // --- Toast ---
+      let toastTimer = null;
+      const showToast = (msg) => {
+        const toast = $('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2200);
+      };
+
+      // --- Read Current Form Data & Calculate ---
+      const isFormReady = () => {
+        const spRaw = $('sellingPrice').value.trim();
+        const cpRaw = $('costPrice').value.trim();
+        const spVal = parseCurrencyInput(spRaw);
+        const cpVal = parseCurrencyInput(cpRaw);
+        return spRaw !== '' && cpRaw !== '' && spVal > 0 && cpVal >= 0;
+      };
+
+      const getInputs = () => {
+        const voucherEnabled = $('voucherXtraEnabled').checked;
+        const piShipEnabled = $('piShipEnabled').checked;
+        return {
+          productName: $('productName').value.trim() || 'sản phẩm 1',
+          sellingPrice: parseCurrencyInput($('sellingPrice').value),
+          costPrice: parseCurrencyInput($('costPrice').value),
+          packagingCost: parseCurrencyInput($('packagingCost').value),
+          laborCost: parseCurrencyInput($('laborCost').value),
+          adsCashCost: parseCurrencyInput($('adsCashCost').value),
+          fixedFeePct: parseNumberInput('fixedFeePct'),
+          paymentFeePct: parseNumberInput('paymentFeePct'),
+          voucherXtraEnabled: voucherEnabled,
+          voucherXtraPct: voucherEnabled ? parseNumberInput('voucherXtraPct') : 0,
+          infraFee: parseCurrencyInput($('infraFee').value),
+          pitPct: parseNumberInput('pitPct'),
+          vatPct: parseNumberInput('vatPct'),
+          piShipEnabled: piShipEnabled,
+          piShipFee: piShipEnabled ? parseCurrencyInput($('piShipFee').value) : 0,
+          adsCirPct: parseNumberInput('adsCirPct'),
+        };
+      };
+
+      const calculate = () => {
+        const d = getInputs();
+        const rev = d.sellingPrice;
+
+        // Platform fees & taxes
+        const fixedFee = rev * (d.fixedFeePct / 100);
+        const paymentFee = rev * (d.paymentFeePct / 100);
+        const voucherFee = rev * (d.voucherXtraPct / 100);
+        const infraFee = d.infraFee;
+        const pitFee = rev * (d.pitPct / 100);
+        const vatFee = rev * (d.vatPct / 100);
+        const piShipFee = d.piShipFee;
+        const totalPlatformFees = fixedFee + paymentFee + voucherFee + infraFee + pitFee + vatFee + piShipFee;
+
+        // Product & operational costs
+        const costPrice = d.costPrice;
+        const packAndLabor = d.packagingCost + d.laborCost;
+        const adsCirCost = rev * (d.adsCirPct / 100);
+        const totalAds = d.adsCashCost + adsCirCost;
+
+        // Totals
+        const totalCost = totalPlatformFees + costPrice + packAndLabor + totalAds;
+        const netProfit = rev - totalCost;
+        const pct = (amount) => (rev > 0 ? (amount / rev) * 100 : 0);
+
+        return {
+          ...d,
+          rev,
+          fixedFee,
+          paymentFee,
+          voucherFee,
+          infraFee,
+          pitFee,
+          vatFee,
+          piShipFee,
+          totalPlatformFees,
+          costPrice,
+          packAndLabor,
+          totalAds,
+          totalCost,
+          netProfit,
+          platformPct: pct(totalPlatformFees),
+          totalCostPct: pct(totalCost),
+          profitMargin: pct(netProfit),
+          pct,
+        };
+      };
+
+      // --- Render KPIs & Table ---
+      const render = () => {
+        const ready = isFormReady();
+        const r = calculate();
+        $('badgeProductName').textContent = r.productName;
+
+        const profitCard = $('kpiProfitCard');
+        const profitLabel = $('kpiProfitLabel');
+        const profitEl = $('kpiProfit');
+        const profitPctEl = $('kpiProfitPct');
+
+        if (!ready) {
+          // Waiting state when required fields are not fully entered
+          $('kpiRevenue').textContent = '--';
+          $('kpiRevenueSub').textContent = 'Nhập đầy đủ thông tin để xem thống kê';
+          $('kpiRevenueSub').className = 'text-xs font-medium text-amber-600 mt-1';
+
+          $('kpiPlatformTotal').textContent = '--';
+          $('kpiPlatformPct').textContent = 'Nhập đầy đủ thông tin để xem thống kê';
+          $('kpiPlatformPct').className = 'text-xs font-medium text-amber-600 mt-1';
+
+          $('kpiTotalCost').textContent = '--';
+          $('kpiTotalCostPct').textContent = 'Nhập đầy đủ thông tin để xem thống kê';
+          $('kpiTotalCostPct').className = 'text-xs font-medium text-amber-600 mt-1';
+
+          profitCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-gray-50 border-gray-200';
+          profitLabel.className = 'text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5';
+          profitEl.textContent = '--';
+          profitEl.className = 'text-2xl font-extrabold text-gray-400';
+          profitPctEl.textContent = 'Nhập đầy đủ thông tin để xem thống kê';
+          profitPctEl.className = 'text-xs font-medium text-amber-600 mt-1';
+
+          $('breakdownBody').innerHTML = `
+            <tr>
+              <td colspan="4" class="py-10 px-4 text-center text-gray-400 text-sm">
+                Vui lòng nhập đầy đủ <strong>Giá bán dự kiến</strong> và <strong>Giá vốn sản phẩm</strong> để tự động tính toán thống kê chi tiết.
+              </td>
+            </tr>
+          `;
+          renderReverseCalc(r);
+          return;
+        }
+
+        // KPI Cards (when form is complete)
+        $('kpiRevenue').textContent = formatVNDCurrency(r.rev);
+        $('kpiRevenueSub').textContent = '100,00% giá bán';
+        $('kpiRevenueSub').className = 'text-xs font-medium text-gray-500 mt-1';
+
+        $('kpiPlatformTotal').textContent = formatVNDCurrency(r.totalPlatformFees);
+        $('kpiPlatformPct').textContent = `${formatPct(r.platformPct)} trên giá bán`;
+        $('kpiPlatformPct').className = 'text-xs font-semibold text-orange-600 mt-1';
+
+        $('kpiTotalCost').textContent = formatVNDCurrency(r.totalCost);
+        $('kpiTotalCostPct').textContent = `${formatPct(r.totalCostPct)} trên giá bán`;
+        $('kpiTotalCostPct').className = 'text-xs font-semibold text-gray-500 mt-1';
+
+        const isProfit = r.netProfit >= 0;
+        profitEl.textContent = formatVNDCurrency(r.netProfit);
+        profitPctEl.textContent = `Biên lợi nhuận: ${formatPct(r.profitMargin)}`;
+
+        if (isProfit) {
+          profitCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-emerald-50 border-emerald-200';
+          profitLabel.className = 'text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-1.5';
+          profitEl.className = 'text-2xl font-extrabold text-emerald-700';
+          profitPctEl.className = 'text-xs font-bold text-emerald-600 mt-1';
+        } else {
+          profitCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-red-50 border-red-200';
+          profitLabel.className = 'text-xs font-semibold uppercase tracking-wider text-red-700 mb-1.5';
+          profitEl.className = 'text-2xl font-extrabold text-red-700';
+          profitPctEl.className = 'text-xs font-bold text-red-600 mt-1';
+        }
+
+        // Breakdown Table Rows
+        const rows = [
+          { idx: '1', label: 'Doanh thu bán hàng (Giá bán mẫu)', val: r.rev, type: 'revenue' },
+          { idx: '2', label: `Phí cố định sàn Shopee (${r.fixedFeePct}%)`, val: r.fixedFee },
+          { idx: '3', label: `Phí thanh toán / giao dịch (${r.paymentFeePct}%)`, val: r.paymentFee },
+          { idx: '4', label: `Phí Voucher Xtra (${r.voucherXtraPct}%)`, val: r.voucherFee },
+          { idx: '5', label: 'Phí hạ tầng', val: r.infraFee },
+          { idx: '6', label: `Thuế TNCN (${r.pitPct}%)`, val: r.pitFee },
+          { idx: '7', label: `Thuế GTGT (${r.vatPct}%)`, val: r.vatFee },
+          { idx: '8', label: 'Phí dịch vụ PiShip', val: r.piShipFee },
+          { idx: '', label: 'Tổng phí sàn, thuế & dịch vụ Shopee phải trả', val: r.totalPlatformFees, type: 'subtotal-orange' },
+          { idx: '9', label: 'Giá vốn sản phẩm', val: r.costPrice },
+          { idx: '10', label: 'Chi phí đóng gói & nhân công', val: r.packAndLabor },
+          { idx: '11', label: `Chi phí quảng cáo (tiền mặt + CIR ${r.adsCirPct}%)`, val: r.totalAds },
+          { idx: '', label: 'Tổng chi phí thực tế (Sàn + Thuế + Vốn + Đóng gói + Nhân công + Ads)', val: r.totalCost, type: 'subtotal-gray' },
+          { idx: '', label: 'Lợi nhuận ròng dự kiến / 1 đơn', val: r.netProfit, type: isProfit ? 'profit-pos' : 'profit-neg' },
+        ];
+
+        const tbody = $('breakdownBody');
+        tbody.innerHTML = rows
+          .map((row) => {
+            let trClass = 'hover:bg-gray-50 transition';
+            let labelClass = 'text-gray-700';
+            let valClass = 'text-gray-900 font-medium';
+            let pctClass = 'text-gray-500';
+
+            if (row.type === 'revenue') {
+              trClass = 'bg-blue-50/50';
+              labelClass = 'font-bold text-gray-900';
+              valClass = 'font-bold text-gray-900';
+              pctClass = 'font-semibold text-gray-700';
+            } else if (row.type === 'subtotal-orange') {
+              trClass = 'bg-shopee-light border-y border-shopee-border';
+              labelClass = 'font-bold text-shopee-dark';
+              valClass = 'font-extrabold text-shopee';
+              pctClass = 'font-bold text-shopee';
+            } else if (row.type === 'subtotal-gray') {
+              trClass = 'bg-gray-100 border-y border-gray-200';
+              labelClass = 'font-bold text-gray-900';
+              valClass = 'font-extrabold text-gray-900';
+              pctClass = 'font-bold text-gray-800';
+            } else if (row.type === 'profit-pos') {
+              trClass = 'bg-emerald-50 border-t-2 border-emerald-200';
+              labelClass = 'font-extrabold text-emerald-800';
+              valClass = 'font-extrabold text-emerald-700 text-base';
+              pctClass = 'font-extrabold text-emerald-700';
+            } else if (row.type === 'profit-neg') {
+              trClass = 'bg-red-50 border-t-2 border-red-200';
+              labelClass = 'font-extrabold text-red-800';
+              valClass = 'font-extrabold text-red-700 text-base';
+              pctClass = 'font-extrabold text-red-700';
+            }
+
+            return `
+              <tr class="${trClass}">
+                <td class="py-2.5 px-4 text-center text-xs font-semibold text-gray-400">${row.idx ? row.idx : '→'}</td>
+                <td class="py-2.5 px-4 ${labelClass}">${row.label}</td>
+                <td class="py-2.5 px-4 text-right whitespace-nowrap ${valClass}">${formatVNDCurrency(row.val)}</td>
+                <td class="py-2.5 px-4 text-right whitespace-nowrap ${pctClass}">${formatPct(r.pct(row.val))}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        renderReverseCalc(r);
+      };
+
+      // --- Reverse Price Calculator ---
+      const renderReverseCalc = (d) => {
+        const variableRate = (d.fixedFeePct + d.paymentFeePct + d.voucherXtraPct + d.pitPct + d.vatPct + d.adsCirPct) / 100;
+        const fixedCosts = d.infraFee + d.piShipFee + d.costPrice + d.packagingCost + d.laborCost + d.adsCashCost;
+
+        let rawPrice = null;
+        let note = '';
+
+        if (reverseMode === 'margin') {
+          const targetMargin = parseFloat($('targetMarginPct').value);
+          const m = isNaN(targetMargin) ? 0 : targetMargin / 100;
+          const denominator = 1 - variableRate - m;
+
+          if (denominator <= 0) {
+            latestRecommendedPrice = null;
+            $('recommendedPrice').textContent = 'Không khả thi';
+            note = `Tổng phí biến đổi (${formatPct(variableRate * 100)}) + biên lợi nhuận mong muốn (${formatPct(m * 100)}) đã vượt quá 100%.`;
+          } else {
+            rawPrice = fixedCosts / denominator;
+            latestRecommendedPrice = Math.ceil(rawPrice / 1000) * 1000;
+            $('recommendedPrice').textContent = formatVNDCurrency(latestRecommendedPrice);
+            const diff = latestRecommendedPrice - d.sellingPrice;
+            const diffText =
+              d.sellingPrice > 0
+                ? diff > 0
+                  ? ` (cần tăng thêm ${formatVNDCurrency(diff)} so với giá hiện tại)`
+                  : diff < 0
+                    ? ` (có thể giảm ${formatVNDCurrency(Math.abs(diff))} so với giá hiện tại)`
+                    : ' (đã đúng bằng giá hiện tại)'
+                : '';
+            note = `Để đạt biên lợi nhuận ${formatPct(m * 100)}, với chi phí cố định ${formatVNDCurrency(fixedCosts)} và phí biến đổi ${formatPct(variableRate * 100)}, giá đề xuất là ${formatVNDCurrency(latestRecommendedPrice)}${diffText}.`;
+          }
+        } else {
+          const targetCash = parseCurrencyInput($('targetCashProfit').value);
+          const denominator = 1 - variableRate;
+
+          if (denominator <= 0) {
+            latestRecommendedPrice = null;
+            $('recommendedPrice').textContent = 'Không khả thi';
+            note = `Tổng phí biến đổi (${formatPct(variableRate * 100)}) đã đạt hoặc vượt quá 100%.`;
+          } else {
+            rawPrice = (fixedCosts + targetCash) / denominator;
+            latestRecommendedPrice = Math.ceil(rawPrice / 1000) * 1000;
+            $('recommendedPrice').textContent = formatVNDCurrency(latestRecommendedPrice);
+            const diff = latestRecommendedPrice - d.sellingPrice;
+            const diffText =
+              d.sellingPrice > 0
+                ? diff > 0
+                  ? ` (cần tăng thêm ${formatVNDCurrency(diff)} so với giá hiện tại)`
+                  : diff < 0
+                    ? ` (có thể giảm ${formatVNDCurrency(Math.abs(diff))} so với giá hiện tại)`
+                    : ' (đã đúng bằng giá hiện tại)'
+                : '';
+            note = `Để thu về tối thiểu ${formatVNDCurrency(targetCash)} tiền lãi sau mọi chi phí, cần bán tối thiểu ${formatVNDCurrency(latestRecommendedPrice)}${diffText}.`;
+          }
+        }
+
+        $('reverseNote').textContent = note;
+        $('btnApplyPrice').disabled = latestRecommendedPrice === null;
+      };
+
+      // --- Currency Formatting on Input ---
+      document.querySelectorAll('input[data-type="currency"]').forEach((input) => {
+        input.addEventListener('input', () => {
+          const cleaned = String(input.value).replace(/[^\d]/g, '');
+          input.value = cleaned ? formatVND(parseInt(cleaned, 10)) : '';
+          render();
+        });
+      });
+
+      // --- Clear / New Entry Button ---
+      $('btnClearInputs').addEventListener('click', () => {
+        $('productName').value = '';
+        $('sellingPrice').value = '';
+        $('costPrice').value = '';
+        $('packagingCost').value = '';
+        $('laborCost').value = '';
+        $('adsCashCost').value = '';
+        render();
+        $('sellingPrice').focus();
+        showToast('Đã xóa trắng thông tin. Hãy nhập đầy đủ để xem thống kê!');
+      });
+
+      // --- Standard Input Listeners ---
+      ['productName', 'fixedFeePct', 'paymentFeePct', 'voucherXtraPct', 'pitPct', 'vatPct', 'adsCirPct', 'targetMarginPct'].forEach((id) => {
+        $(id).addEventListener('input', render);
+        $(id).addEventListener('change', render);
+      });
+      $('targetMarginPct').addEventListener('input', () => renderReverseCalc(calculate()));
+      $('targetMarginPct').addEventListener('change', () => renderReverseCalc(calculate()));
+      $('targetCashProfit').addEventListener('input', () => renderReverseCalc(calculate()));
+      $('targetCashProfit').addEventListener('change', () => renderReverseCalc(calculate()));
+
+      // --- Voucher Xtra Toggle ---
+      $('voucherXtraEnabled').addEventListener('change', (e) => {
+        const enabled = e.target.checked;
+        $('voucherXtraPct').disabled = !enabled;
+        $('voucherXtraStatus').textContent = enabled ? 'Bật' : 'Tắt';
+        $('voucherXtraStatus').className = enabled
+          ? 'ml-2 text-xs font-semibold text-shopee'
+          : 'ml-2 text-xs font-semibold text-gray-400';
+        render();
+      });
+
+      // --- PiShip Toggle ---
+      $('piShipEnabled').addEventListener('change', (e) => {
+        const enabled = e.target.checked;
+        $('piShipFee').disabled = !enabled;
+        $('piShipStatus').textContent = enabled ? 'Bật' : 'Tắt';
+        $('piShipStatus').className = enabled
+          ? 'ml-1.5 text-xs font-semibold text-shopee'
+          : 'ml-1.5 text-xs font-semibold text-gray-400';
+        render();
+      });
+
+      // --- Reset Defaults ---
+      $('btnReset').addEventListener('click', () => {
+        $('productName').value = DEFAULTS.productName;
+        $('sellingPrice').value = formatVND(DEFAULTS.sellingPrice);
+        $('costPrice').value = formatVND(DEFAULTS.costPrice);
+        $('packagingCost').value = formatVND(DEFAULTS.packagingCost);
+        $('laborCost').value = formatVND(DEFAULTS.laborCost);
+        $('adsCashCost').value = formatVND(DEFAULTS.adsCashCost);
+        $('fixedFeePct').value = DEFAULTS.fixedFeePct;
+        $('paymentFeePct').value = DEFAULTS.paymentFeePct;
+        $('voucherXtraEnabled').checked = DEFAULTS.voucherXtraEnabled;
+        $('voucherXtraPct').disabled = !DEFAULTS.voucherXtraEnabled;
+        $('voucherXtraPct').value = DEFAULTS.voucherXtraPct;
+        $('voucherXtraStatus').textContent = 'Bật';
+        $('voucherXtraStatus').className = 'ml-2 text-xs font-semibold text-shopee';
+        $('infraFee').value = formatVND(DEFAULTS.infraFee);
+        $('pitPct').value = DEFAULTS.pitPct;
+        $('vatPct').value = DEFAULTS.vatPct;
+        $('piShipEnabled').checked = DEFAULTS.piShipEnabled;
+        $('piShipFee').disabled = !DEFAULTS.piShipEnabled;
+        $('piShipFee').value = formatVND(DEFAULTS.piShipFee);
+        $('piShipStatus').textContent = 'Bật';
+        $('piShipStatus').className = 'ml-1.5 text-xs font-semibold text-shopee';
+        $('adsCirPct').value = DEFAULTS.adsCirPct;
+        render();
+        showToast('Đã đặt lại về thông số mặc định');
+      });
+
+      // --- Export Excel (.xlsx) via SheetJS ---
+      const exportToExcel = () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Không tải được thư viện SheetJS. Vui lòng kiểm tra kết nối mạng.');
+          return;
+        }
+
+        const r = calculate();
+        const wb = XLSX.utils.book_new();
+
+        // Sheet 1: Chi tiet don mau
+        const sheet1Data = [
+          ['BẢNG TÍNH GIÁ SẢN PHẨM SHOPEE - CHI TIẾT ĐƠN MẪU', '', '', ''],
+          ['Tên sản phẩm', r.productName, '', ''],
+          ['Ngày xuất file', new Date().toLocaleString('vi-VN'), '', ''],
+          ['', '', '', ''],
+          ['STT', 'Khoản mục', 'Số tiền (VNĐ)', 'Tỷ trọng (%)'],
+          ['1', 'Doanh thu bán hàng (Giá bán mẫu)', Math.round(r.rev), Number(r.pct(r.rev).toFixed(2))],
+          ['2', `Phí cố định sàn Shopee (${r.fixedFeePct}%)`, Math.round(r.fixedFee), Number(r.pct(r.fixedFee).toFixed(2))],
+          ['3', `Phí thanh toán / giao dịch (${r.paymentFeePct}%)`, Math.round(r.paymentFee), Number(r.pct(r.paymentFee).toFixed(2))],
+          ['4', `Phí Voucher Xtra (${r.voucherXtraEnabled ? r.voucherXtraPct : 0}%)`, Math.round(r.voucherFee), Number(r.pct(r.voucherFee).toFixed(2))],
+          ['5', 'Phí hạ tầng', Math.round(r.infraFee), Number(r.pct(r.infraFee).toFixed(2))],
+          ['6', `Thuế TNCN (${r.pitPct}%)`, Math.round(r.pitFee), Number(r.pct(r.pitFee).toFixed(2))],
+          ['7', `Thuế GTGT (${r.vatPct}%)`, Math.round(r.vatFee), Number(r.pct(r.vatFee).toFixed(2))],
+          ['8', `Phí dịch vụ PiShip (${r.piShipEnabled ? 'Bật' : 'Tắt'})`, Math.round(r.piShipFee), Number(r.pct(r.piShipFee).toFixed(2))],
+          ['', 'Tổng phí sàn, thuế & dịch vụ Shopee phải trả', Math.round(r.totalPlatformFees), Number(r.platformPct.toFixed(2))],
+          ['9', 'Giá vốn sản phẩm', Math.round(r.costPrice), Number(r.pct(r.costPrice).toFixed(2))],
+          ['10', 'Chi phí đóng gói & nhân công', Math.round(r.packAndLabor), Number(r.pct(r.packAndLabor).toFixed(2))],
+          ['11', `Chi phí quảng cáo (tiền mặt + CIR ${r.adsCirPct}%)`, Math.round(r.totalAds), Number(r.pct(r.totalAds).toFixed(2))],
+          ['', 'Tổng chi phí thực tế', Math.round(r.totalCost), Number(r.totalCostPct.toFixed(2))],
+          ['', 'Lợi nhuận ròng dự kiến / 1 đơn', Math.round(r.netProfit), Number(r.profitMargin.toFixed(2))],
+        ];
+
+        const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+        ws1['!cols'] = [{ wch: 8 }, { wch: 46 }, { wch: 20 }, { wch: 16 }];
+        XLSX.utils.book_append_sheet(wb, ws1, 'Chi tiet don mau');
+
+        // Sheet 2: So sanh san pham
+        const sheet2Data = [
+          [
+            'Tên sản phẩm',
+            'Giá bán (VNĐ)',
+            'Giá vốn + ĐG/NC (VNĐ)',
+            'Phí sàn & thuế (VNĐ)',
+            'Quảng cáo (VNĐ)',
+            'Tổng chi phí (VNĐ)',
+            'Lợi nhuận ròng (VNĐ)',
+            'Biên lợi nhuận (%)',
+          ],
+        ];
+
+        const exportRows = compareList.length > 0 ? compareList : [r];
+        exportRows.forEach((item) => {
+          sheet2Data.push([
+            item.productName,
+            Math.round(item.rev),
+            Math.round(item.costPrice + item.packAndLabor),
+            Math.round(item.totalPlatformFees),
+            Math.round(item.totalAds),
+            Math.round(item.totalCost),
+            Math.round(item.netProfit),
+            Number(item.profitMargin.toFixed(2)),
+          ]);
+        });
+
+        const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+        ws2['!cols'] = [
+          { wch: 24 },
+          { wch: 16 },
+          { wch: 22 },
+          { wch: 20 },
+          { wch: 16 },
+          { wch: 18 },
+          { wch: 20 },
+          { wch: 18 },
+        ];
+        XLSX.utils.book_append_sheet(wb, ws2, 'So sanh san pham');
+
+        XLSX.writeFile(wb, 'Bang_Gia_San_Pham_Shopee.xlsx');
+        showToast('Đã tải xuống file Bang_Gia_San_Pham_Shopee.xlsx');
+      };
+
+      $('btnExportExcel').addEventListener('click', exportToExcel);
+      $('btnExportExcelCompare').addEventListener('click', exportToExcel);
+
+      // --- Reverse Mode Switch ---
+      const setReverseMode = (mode) => {
+        reverseMode = mode;
+        const activeClass = 'py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-shopee shadow-sm';
+        const inactiveClass = 'py-2 px-3 rounded-lg text-sm font-semibold transition text-gray-600 hover:text-gray-900';
+
+        if (mode === 'margin') {
+          $('modeMarginBtn').className = activeClass;
+          $('modeCashBtn').className = inactiveClass;
+          $('targetMarginWrap').classList.remove('hidden');
+          $('targetCashWrap').classList.add('hidden');
+        } else {
+          $('modeCashBtn').className = activeClass;
+          $('modeMarginBtn').className = inactiveClass;
+          $('targetCashWrap').classList.remove('hidden');
+          $('targetMarginWrap').classList.add('hidden');
+        }
+        renderReverseCalc(calculate());
+      };
+
+      $('modeMarginBtn').addEventListener('click', () => setReverseMode('margin'));
+      $('modeCashBtn').addEventListener('click', () => setReverseMode('cash'));
+
+      // --- Apply Recommended Price ---
+      $('btnApplyPrice').addEventListener('click', () => {
+        if (latestRecommendedPrice === null) return;
+        $('sellingPrice').value = formatVND(latestRecommendedPrice);
+        render();
+        showToast(`Đã áp dụng giá bán đề xuất: ${formatVNDCurrency(latestRecommendedPrice)}`);
+      });
+
+      // --- Comparison Table Helpers ---
+      const renderCompareTable = () => {
+        const tbody = $('compareBody');
+        $('compareCount').textContent = compareList.length;
+
+        if (compareList.length === 0) {
+          $('btnClearCompare').classList.add('hidden');
+          tbody.innerHTML = `
+            <tr id="compareEmptyRow">
+              <td colspan="9" class="py-8 text-center text-gray-400 text-sm">
+                Chưa có sản phẩm nào trong bảng so sánh. Nhấn nút <strong>"Thêm vào bảng so sánh nhiều sản phẩm"</strong> để lưu phương án hiện tại.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        $('btnClearCompare').classList.remove('hidden');
+        tbody.innerHTML = compareList
+          .map((item, idx) => {
+            const isPos = item.netProfit >= 0;
+            const profitColor = isPos ? 'text-emerald-700' : 'text-red-700';
+            const badgeBg = isPos ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700';
+            return `
+              <tr class="hover:bg-gray-50 transition">
+                <td class="py-3 px-4 font-semibold text-gray-900">${item.productName}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-medium text-gray-900">${formatVNDCurrency(item.rev)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap text-gray-700">${formatVNDCurrency(item.costPrice + item.packAndLabor)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap text-shopee font-medium">${formatVNDCurrency(item.totalPlatformFees)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap text-gray-700">${formatVNDCurrency(item.totalAds)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-semibold text-gray-900">${formatVNDCurrency(item.totalCost)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-bold ${profitColor}">${formatVNDCurrency(item.netProfit)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold ${badgeBg}">
+                    ${formatPct(item.profitMargin)}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-center">
+                  <button
+                    type="button"
+                    data-remove-idx="${idx}"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition"
+                    title="Xóa dòng này"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tbody.querySelectorAll('button[data-remove-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-remove-idx'), 10);
+            compareList.splice(idx, 1);
+            renderCompareTable();
+          });
+        });
+      };
+
+      $('btnAddCompare').addEventListener('click', () => {
+        if (!isFormReady()) {
+          showToast('Vui lòng nhập đầy đủ Giá bán và Giá vốn trước khi thêm vào bảng so sánh.');
+          return;
+        }
+        const r = calculate();
+        compareList.push(r);
+        renderCompareTable();
+        showToast(`Đã thêm "${r.productName}" vào bảng so sánh`);
+      });
+
+      $('btnClearCompare').addEventListener('click', () => {
+        compareList = [];
+        renderCompareTable();
+        showToast('Đã xóa toàn bộ bảng so sánh');
+      });
+
+      // --- Initial Render ---
+      render();
+    })();
+  </script>
+</body>
+</html>
