@@ -129,7 +129,6 @@
             </div>
           </div>
           <div class="p-5 space-y-4">
-            <!-- Tên sản phẩm -->
             <div>
               <label for="productName" class="block text-sm font-medium text-gray-700 mb-1.5">
                 Tên sản phẩm
@@ -142,7 +141,6 @@
               />
             </div>
 
-            <!-- Giá bán dự kiến -->
             <div>
               <label for="sellingPrice" class="block text-sm font-medium text-gray-700 mb-1.5">
                 Giá bán dự kiến (VNĐ)
@@ -160,7 +158,6 @@
               </div>
             </div>
 
-            <!-- Giá vốn sản phẩm -->
             <div>
               <label for="costPrice" class="block text-sm font-medium text-gray-700 mb-1.5">
                 Giá vốn sản phẩm (VNĐ)
@@ -178,7 +175,6 @@
               </div>
             </div>
 
-            <!-- Chi phí đóng gói -->
             <div>
               <label for="packagingCost" class="block text-sm font-medium text-gray-700 mb-1.5">
                 Chi phí đóng gói (thùng carton, keo, ...) (VNĐ)
@@ -196,49 +192,30 @@
               </div>
             </div>
 
-            <!-- Grid 2 columns for Labor & Cash Ads -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="laborCost" class="block text-sm font-medium text-gray-700 mb-1.5">
-                  Chi phí nhân công xử lý đơn (VNĐ)
-                </label>
-                <div class="relative">
-                  <input
-                    type="text"
-                    id="laborCost"
-                    data-type="currency"
-                    inputmode="numeric"
-                    value="0"
-                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
-                  />
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
-                </div>
-              </div>
-              <div>
-                <label for="adsCashCost" class="block text-sm font-medium text-gray-700 mb-1.5">
-                  Chi phí quảng cáo (VNĐ)
-                </label>
-                <div class="relative">
-                  <input
-                    type="text"
-                    id="adsCashCost"
-                    data-type="currency"
-                    inputmode="numeric"
-                    value="0"
-                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
-                  />
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
-                </div>
+            <div>
+              <label for="laborCost" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Chi phí nhân công xử lý đơn (VNĐ)
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="laborCost"
+                  data-type="currency"
+                  inputmode="numeric"
+                  value="0"
+                  class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">đ</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 2: Platform Fees, Taxes & Ads -->
+        <!-- SECTION 2: Platform Fees & Taxes -->
         <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div class="bg-shopee-light border-b border-shopee-border px-5 py-3.5 flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-shopee text-white font-bold text-sm flex items-center justify-center">2</span>
-            <h2 class="text-base font-bold text-gray-800">Tỷ lệ phí sàn, Thuế &amp; Quảng cáo</h2>
+            <h2 class="text-base font-bold text-gray-800">Tỷ lệ phí sàn &amp; Thuế</h2>
           </div>
           <div class="p-5 space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -279,7 +256,6 @@
               </div>
             </div>
 
-            <!-- Phí Voucher Xtra (%) with Toggle -->
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="voucherXtraPct" class="text-sm font-medium text-gray-700">
@@ -381,32 +357,6 @@
                   />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
                 </div>
-              </div>
-            </div>
-
-            <!-- Ngân sách Shopee Ads dự kiến - CIR (%) -->
-            <div>
-              <label for="adsCirPct" class="block text-sm font-medium text-gray-700 mb-1">
-                Ngân sách Shopee Ads dự kiến - CIR (%)
-              </label>
-              <div class="relative">
-                <input
-                  type="number"
-                  id="adsCirPct"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value="0"
-                  class="w-full pl-3 pr-9 py-2 rounded-xl border border-gray-200 text-gray-900 font-semibold text-right transition"
-                />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">%</span>
-              </div>
-
-              <div class="mt-2 flex items-center justify-between rounded-lg bg-orange-50 px-3 py-2.5 text-xs border border-orange-200">
-                <span class="font-medium text-gray-700">
-                  % Quảng cáo tối đa = 100% − % Giá vốn − % Phí sàn &amp; Thuế − % Đóng gói/Vận hành − % Lãi ròng mong muốn:
-                </span>
-                <span id="maxAdsPct" class="font-extrabold text-[#ee4d2d] text-sm ml-2 whitespace-nowrap">0,00%</span>
               </div>
             </div>
           </div>
@@ -585,7 +535,6 @@
               <th class="py-3 px-4 text-right whitespace-nowrap">Giá bán</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Giá vốn + ĐG/NC</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Phí sàn &amp; thuế</th>
-              <th class="py-3 px-4 text-right whitespace-nowrap">Quảng cáo</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Tổng chi phí</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Lợi nhuận ròng</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Biên LN</th>
@@ -594,7 +543,7 @@
           </thead>
           <tbody id="compareBody" class="divide-y divide-gray-100">
             <tr id="compareEmptyRow">
-              <td colspan="9" class="py-8 text-center text-gray-400 text-sm">
+              <td colspan="8" class="py-8 text-center text-gray-400 text-sm">
                 Chưa có sản phẩm nào trong bảng so sánh. Nhấn nút <strong>"Thêm vào bảng so sánh nhiều sản phẩm"</strong> để lưu phương án hiện tại.
               </td>
             </tr>
@@ -618,7 +567,6 @@
         costPrice: 10000,
         packagingCost: 3000,
         laborCost: 0,
-        adsCashCost: 0,
         fixedFeePct: 14.26,
         paymentFeePct: 6.11,
         voucherXtraEnabled: true,
@@ -628,14 +576,13 @@
         vatPct: 1,
         piShipEnabled: true,
         piShipFee: 2750,
-        adsCirPct: 0,
       };
 
       let reverseMode = 'margin';
       let latestRecommendedPrice = null;
       let compareList = [];
       let costUnit = 'vnd';
-      const costIds = ['costPrice', 'packagingCost', 'laborCost', 'adsCashCost'];
+      const costIds = ['costPrice', 'packagingCost', 'laborCost'];
 
       const $ = (id) => document.getElementById(id);
 
@@ -693,7 +640,6 @@
           costPrice: costUnit === 'pct' ? (parseNumberInput('costPrice') / 100) * rev : parseCurrencyInput($('costPrice').value),
           packagingCost: costUnit === 'pct' ? (parseNumberInput('packagingCost') / 100) * rev : parseCurrencyInput($('packagingCost').value),
           laborCost: costUnit === 'pct' ? (parseNumberInput('laborCost') / 100) * rev : parseCurrencyInput($('laborCost').value),
-          adsCashCost: costUnit === 'pct' ? (parseNumberInput('adsCashCost') / 100) * rev : parseCurrencyInput($('adsCashCost').value),
           fixedFeePct: parseNumberInput('fixedFeePct'),
           paymentFeePct: parseNumberInput('paymentFeePct'),
           voucherXtraEnabled: voucherEnabled,
@@ -703,7 +649,6 @@
           vatPct: parseNumberInput('vatPct'),
           piShipEnabled: piShipEnabled,
           piShipFee: piShipEnabled ? parseCurrencyInput($('piShipFee').value) : 0,
-          adsCirPct: parseNumberInput('adsCirPct'),
         };
       };
 
@@ -722,10 +667,8 @@
 
         const costPrice = d.costPrice;
         const packAndLabor = d.packagingCost + d.laborCost;
-        const adsCirCost = rev * (d.adsCirPct / 100);
-        const totalAds = d.adsCashCost + adsCirCost;
 
-        const totalCost = totalPlatformFees + costPrice + packAndLabor + totalAds;
+        const totalCost = totalPlatformFees + costPrice + packAndLabor;
         const netProfit = rev - totalCost;
         const pct = (amount) => (rev > 0 ? (amount / rev) * 100 : 0);
 
@@ -742,7 +685,6 @@
           totalPlatformFees,
           costPrice,
           packAndLabor,
-          totalAds,
           totalCost,
           netProfit,
           platformPct: pct(totalPlatformFees),
@@ -789,7 +731,6 @@
               </td>
             </tr>
           `;
-          if ($('maxAdsPct')) $('maxAdsPct').textContent = '0,00%';
           renderReverseCalc(r);
           return;
         }
@@ -834,8 +775,7 @@
           { idx: '', label: 'Tổng phí sàn, thuế & dịch vụ Shopee phải trả', val: r.totalPlatformFees, type: 'subtotal-orange' },
           { idx: '9', label: 'Giá vốn sản phẩm', val: r.costPrice },
           { idx: '10', label: 'Chi phí đóng gói & nhân công', val: r.packAndLabor },
-          { idx: '11', label: `Chi phí quảng cáo (tiền mặt + CIR ${r.adsCirPct}%)`, val: r.totalAds },
-          { idx: '', label: 'Tổng chi phí thực tế (Sàn + Thuế + Vốn + Đóng gói + Nhân công + Ads)', val: r.totalCost, type: 'subtotal-gray' },
+          { idx: '', label: 'Tổng chi phí thực tế (Sàn + Thuế + Vốn + Đóng gói + Nhân công)', val: r.totalCost, type: 'subtotal-gray' },
           { idx: '', label: 'Lợi nhuận ròng dự kiến / 1 đơn', val: r.netProfit, type: isProfit ? 'profit-pos' : 'profit-neg' },
         ];
 
@@ -885,17 +825,12 @@
           })
           .join('');
 
-        // % Quảng cáo tối đa = 100% - % Giá vốn - % Phí sàn & thuế - % Đóng gói/Vận hành - % Lãi ròng mong muốn
-        const targetMarginVal = parseFloat($('targetMarginPct').value) || 0;
-        const maxAds = Math.max(0, 100 - r.pct(r.costPrice) - r.platformPct - r.pct(r.packAndLabor) - targetMarginVal);
-        if ($('maxAdsPct')) $('maxAdsPct').textContent = formatPct(maxAds);
-
         renderReverseCalc(r);
       };
 
       const renderReverseCalc = (d) => {
-        const variableRate = (d.fixedFeePct + d.paymentFeePct + d.voucherXtraPct + d.pitPct + d.vatPct + d.adsCirPct) / 100;
-        const fixedCosts = d.infraFee + d.piShipFee + d.costPrice + d.packagingCost + d.laborCost + d.adsCashCost;
+        const variableRate = (d.fixedFeePct + d.paymentFeePct + d.voucherXtraPct + d.pitPct + d.vatPct) / 100;
+        const fixedCosts = d.infraFee + d.piShipFee + d.costPrice + d.packagingCost + d.laborCost;
 
         let rawPrice = null;
         let note = '';
@@ -971,13 +906,12 @@
         $('costPrice').value = '';
         $('packagingCost').value = '';
         $('laborCost').value = '';
-        $('adsCashCost').value = '';
         render();
         $('sellingPrice').focus();
         showToast('Đã xóa trắng thông tin. Hãy nhập đầy đủ để xem thống kê!');
       });
 
-      ['productName', 'fixedFeePct', 'paymentFeePct', 'voucherXtraPct', 'pitPct', 'vatPct', 'adsCirPct', 'targetMarginPct'].forEach((id) => {
+      ['productName', 'fixedFeePct', 'paymentFeePct', 'voucherXtraPct', 'pitPct', 'vatPct', 'targetMarginPct'].forEach((id) => {
         $(id).addEventListener('input', render);
         $(id).addEventListener('change', render);
       });
@@ -1018,7 +952,6 @@
         $('costPrice').value = formatVND(DEFAULTS.costPrice);
         $('packagingCost').value = formatVND(DEFAULTS.packagingCost);
         $('laborCost').value = formatVND(DEFAULTS.laborCost);
-        $('adsCashCost').value = formatVND(DEFAULTS.adsCashCost);
         $('fixedFeePct').value = DEFAULTS.fixedFeePct;
         $('paymentFeePct').value = DEFAULTS.paymentFeePct;
         $('voucherXtraEnabled').checked = DEFAULTS.voucherXtraEnabled;
@@ -1034,7 +967,6 @@
         $('piShipFee').value = formatVND(DEFAULTS.piShipFee);
         $('piShipStatus').textContent = 'Bật';
         $('piShipStatus').className = 'ml-1.5 text-xs font-semibold text-shopee';
-        $('adsCirPct').value = DEFAULTS.adsCirPct;
         render();
         showToast('Đã đặt lại về thông số mặc định');
       });
@@ -1063,7 +995,6 @@
           ['', 'Tổng phí sàn, thuế & dịch vụ Shopee phải trả', Math.round(r.totalPlatformFees), Number(r.platformPct.toFixed(2))],
           ['9', 'Giá vốn sản phẩm', Math.round(r.costPrice), Number(r.pct(r.costPrice).toFixed(2))],
           ['10', 'Chi phí đóng gói & nhân công', Math.round(r.packAndLabor), Number(r.pct(r.packAndLabor).toFixed(2))],
-          ['11', `Chi phí quảng cáo (tiền mặt + CIR ${r.adsCirPct}%)`, Math.round(r.totalAds), Number(r.pct(r.totalAds).toFixed(2))],
           ['', 'Tổng chi phí thực tế', Math.round(r.totalCost), Number(r.totalCostPct.toFixed(2))],
           ['', 'Lợi nhuận ròng dự kiến / 1 đơn', Math.round(r.netProfit), Number(r.profitMargin.toFixed(2))],
         ];
@@ -1072,7 +1003,7 @@
         XLSX.utils.book_append_sheet(wb, ws1, 'Chi tiet don mau');
 
         const sheet2Data = [
-          ['Tên sản phẩm', 'Giá bán (VNĐ)', 'Giá vốn + ĐG/NC (VNĐ)', 'Phí sàn & thuế (VNĐ)', 'Quảng cáo (VNĐ)', 'Tổng chi phí (VNĐ)', 'Lợi nhuận ròng (VNĐ)', 'Biên lợi nhuận (%)'],
+          ['Tên sản phẩm', 'Giá bán (VNĐ)', 'Giá vốn + ĐG/NC (VNĐ)', 'Phí sàn & thuế (VNĐ)', 'Tổng chi phí (VNĐ)', 'Lợi nhuận ròng (VNĐ)', 'Biên lợi nhuận (%)'],
         ];
         const exportRows = compareList.length > 0 ? compareList : [r];
         exportRows.forEach((item) => {
@@ -1081,14 +1012,13 @@
             Math.round(item.rev),
             Math.round(item.costPrice + item.packAndLabor),
             Math.round(item.totalPlatformFees),
-            Math.round(item.totalAds),
             Math.round(item.totalCost),
             Math.round(item.netProfit),
             Number(item.profitMargin.toFixed(2)),
           ]);
         });
         const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
-        ws2['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 22 }, { wch: 20 }, { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 18 }];
+        ws2['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 22 }, { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }];
         XLSX.utils.book_append_sheet(wb, ws2, 'So sanh san pham');
         XLSX.writeFile(wb, 'Bang_Gia_San_Pham_Shopee.xlsx');
         showToast('Đã tải xuống file Bang_Gia_San_Pham_Shopee.xlsx');
@@ -1133,7 +1063,7 @@
           $('btnClearCompare').classList.add('hidden');
           tbody.innerHTML = `
             <tr id="compareEmptyRow">
-              <td colspan="9" class="py-8 text-center text-gray-400 text-sm">
+              <td colspan="8" class="py-8 text-center text-gray-400 text-sm">
                 Chưa có sản phẩm nào trong bảng so sánh. Nhấn nút <strong>"Thêm vào bảng so sánh nhiều sản phẩm"</strong> để lưu phương án hiện tại.
               </td>
             </tr>
@@ -1152,7 +1082,6 @@
                 <td class="py-3 px-4 text-right whitespace-nowrap font-medium text-gray-900">${formatVNDCurrency(item.rev)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap text-gray-700">${formatVNDCurrency(item.costPrice + item.packAndLabor)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap text-shopee font-medium">${formatVNDCurrency(item.totalPlatformFees)}</td>
-                <td class="py-3 px-4 text-right whitespace-nowrap text-gray-700">${formatVNDCurrency(item.totalAds)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap font-semibold text-gray-900">${formatVNDCurrency(item.totalCost)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap font-bold ${profitColor}">${formatVNDCurrency(item.netProfit)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap">
