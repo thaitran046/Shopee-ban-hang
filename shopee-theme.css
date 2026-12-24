@@ -1,0 +1,266 @@
+/* ==========================================================================
+   SHOPEE SELLER THEME - GIAO DIỆN CHUẨN SHOPEE HIỆN ĐẠI & THU HÚT
+   ========================================================================== */
+
+:root {
+  --shopee-primary: #ee4d2d;
+  --shopee-primary-hover: #d73211;
+  --shopee-orange-light: #fff5f1;
+  --shopee-orange-border: #fcd5cb;
+  --shopee-gradient: linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%);
+  --shopee-gold: #ffce3d;
+  --bg-page: #f5f5f5;
+  --bg-card: #ffffff;
+  --text-main: #222222;
+  --text-muted: #757575;
+  --border-light: #e8e8e8;
+  --profit-green: #00bfa5;
+  --profit-bg: #e6f9f6;
+  --loss-red: #ff424f;
+  --loss-bg: #fff0f1;
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(238, 77, 45, 0.1);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  margin: 0;
+  padding-bottom: 72px; /* Chừa khoảng trống cho thanh sticky mobile */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- HEADER CHUẨN SHOPEE ---------- */
+.shopee-header {
+  background: var(--shopee-gradient);
+  color: #ffffff;
+  padding: 20px 16px;
+  box-shadow: 0 3px 12px rgba(238, 77, 45, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.shopee-header::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 260px;
+  height: 260px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.shopee-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* ---------- CARD & KHỐI NỘI DUNG ---------- */
+.shopee-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.shopee-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.shopee-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--border-light);
+}
+
+/* ---------- BADGE & NHÃN SHOPEE ---------- */
+.badge-shopee {
+  background-color: var(--shopee-orange-light);
+  color: var(--shopee-primary);
+  border: 1px solid var(--shopee-orange-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-mall {
+  background-color: #d0011b;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* ---------- Ô NHẬP LIỆU (INPUT) ---------- */
+.shopee-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shopee-input:hover {
+  border-color: #ffb3a1;
+}
+
+.shopee-input:focus {
+  outline: none;
+  border-color: var(--shopee-primary);
+  box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.14);
+}
+
+/* ---------- NÚT BẤM (BUTTONS) ---------- */
+.btn-shopee-primary {
+  background: var(--shopee-gradient);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(238, 77, 45, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-shopee-primary:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(238, 77, 45, 0.35);
+}
+
+.btn-shopee-primary:active {
+  transform: translateY(0);
+}
+
+.btn-shopee-outline {
+  background: #ffffff;
+  color: var(--shopee-primary);
+  border: 1.5px solid var(--shopee-primary);
+  border-radius: var(--radius-md);
+  padding: 9px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-shopee-outline:hover {
+  background-color: var(--shopee-orange-light);
+}
+
+/* ---------- THẺ KPI LỢI NHUẬN ---------- */
+.kpi-box {
+  background: #fafafa;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.kpi-box.is-profit {
+  background: var(--profit-bg);
+  border-color: #99e6da;
+}
+
+.kpi-box.is-profit .kpi-value {
+  color: #00897b;
+}
+
+.kpi-box.is-loss {
+  background: var(--loss-bg);
+  border-color: #ffb8bd;
+}
+
+.kpi-box.is-loss .kpi-value {
+  color: var(--loss-red);
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--text-main);
+}
+
+/* ---------- BẢNG DỮ LIỆU ---------- */
+.shopee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.shopee-table thead th {
+  background-color: #fafafa;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 12px 14px;
+  border-bottom: 1.5px solid var(--border-light);
+  text-align: left;
+}
+
+.shopee-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.shopee-table tbody tr:hover {
+  background-color: var(--shopee-orange-light);
+}
+
+/* ---------- THANH TÓM TẮT GHIM ĐÁY TRÊN ĐIỆN THOẠI ---------- */
+.mobile-sticky-summary {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-sticky-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 2px solid var(--shopee-primary);
+    padding: 10px 16px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    z-index: 50;
+  }
+}
