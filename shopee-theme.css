@@ -87,3 +87,32 @@ table thead th {
 table tbody tr:hover {
   background-color: var(--shopee-orange-light) !important;
 }
+
+/* ---------- TÔ MÀU BẢNG CHI TIẾT THU / CHI ---------- */
+#detailBody tr:first-child {
+  background-color: #eff6ff !important; /* Doanh thu: Xanh dương nhạt */
+  color: #1e40af !important;
+  font-weight: 700 !important;
+}
+
+#detailBody tr:nth-child(n+2):nth-child(-n+7) td:first-child {
+  color: #c2410c !important; /* Các khoản phí sàn & thuế: Chữ cam đậm */
+}
+
+#detailBody tr:nth-child(8) {
+  background-color: #fff7ed !important; /* Tổng phí sàn: Cam nhạt */
+  color: #9a3412 !important;
+  font-weight: 700 !important;
+}
+
+#detailBody tr:nth-last-child(2) {
+  background-color: #fef2f2 !important; /* Tổng chi phí thực tế: Đỏ nhạt */
+  color: #b91c1c !important;
+  font-weight: 800 !important;
+}
+
+#detailBody tr:last-child {
+  background-color: #ecfdf5 !important; /* Lợi nhuận ròng: Xanh lá nhạt */
+  color: #047857 !important;
+  font-weight: 800 !important;
+}
