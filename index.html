@@ -124,6 +124,15 @@
           <div class="bg-shopee-light border-b border-shopee-border px-5 py-3.5 flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-shopee text-white font-bold text-sm flex items-center justify-center">1</span>
             <h2 class="text-base font-bold text-gray-800">Thông tin sản phẩm &amp; Chi phí gốc</h2>
+
+            <div class="ml-auto inline-flex rounded-lg bg-white/80 p-0.5 border border-shopee-border text-xs">
+              <button type="button" id="unitVndBtn" class="px-2.5 py-1 rounded-md font-bold bg-shopee text-white">VNĐ</button>
+              <button type="button" id="unitPctBtn" class="px-2.5 py-1 rounded-md font-bold text-gray-600">%</button>
+            </div>
+
+            
+
+            
           </div>
           <div class="p-5 space-y-4">
             <!-- Tên sản phẩm -->
@@ -1276,6 +1285,47 @@
         showToast('Đã xóa toàn bộ bảng so sánh');
       });
 
+
+
+
+
+            let costUnit = 'vnd'; // 'vnd' | 'pct'
+      const costIds = ['costPrice', 'packagingCost', 'laborCost', 'adsCashCost'];
+
+      const switchCostUnit = (unit) => {
+        if (costUnit === unit) return;
+        const rev = parseCurrencyInput($('sellingPrice').value) || 1;
+        costUnit = unit;
+
+        $('unitVndBtn').className = unit === 'vnd'
+          ? 'px-2.5 py-1 rounded-md font-bold bg-shopee text-white'
+          : 'px-2.5 py-1 rounded-md font-bold text-gray-600';
+        $('unitPctBtn').className = unit === 'pct'
+          ? 'px-2.5 py-1 rounded-md font-bold bg-shopee text-white'
+          : 'px-2.5 py-1 rounded-md font-bold text-gray-600';
+
+        costIds.forEach((id) => {
+          const el = $(id);
+          const unitSpan = el.parentElement.querySelector('span');
+          if (unit === 'pct') {
+            const vndVal = parseCurrencyInput(el.value);
+            el.value = ((vndVal / rev) * 100).toFixed(2);
+            if (unitSpan) unitSpan.textContent = '%';
+          } else {
+            const pctVal = parseFloat(el.value) || 0;
+            el.value = formatVND((pctVal / 100) * rev);
+            if (unitSpan) unitSpan.textContent = 'đ';
+          }
+        });
+        render();
+      };
+
+      $('unitVndBtn').addEventListener('click', () => switchCostUnit('vnd'));
+      $('unitPctBtn').addEventListener('click', () => switchCostUnit('pct'));
+
+
+
+      
       // --- Initial Render ---
       render();
     })();
